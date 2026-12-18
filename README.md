@@ -1,6 +1,6 @@
 # Robotika Skills — Hardware-Verified Local AI Playbooks
 
-[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-29%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
+[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-30%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
 
 Drop-in **`SKILL.md` engineering playbooks** from [**Robotika Magazine**](https://robotikamagazine.com) — every recipe is bench-tested on real local hardware (**AMD Strix Halo 128 GB ROCm**, **NVIDIA RTX 5090 32 GB**, and **NVIDIA Jetson Orin Nano Super 8 GB**) with exact install flags, crash fixes, memory footprints, and license firewalls.
 
@@ -14,10 +14,11 @@ npx skills add picxels/robotika-skills
 
 Or copy any individual `skills/<name>/SKILL.md` straight into your agent's skills directory (`.claude/skills/`, `.gemini/skills/`, `.codex/skills/`) or paste it directly into chat.
 
-## Verified Playbook Catalog (29 Skills)
+## Verified Playbook Catalog (30 Skills)
 
 | Issue | Skill (`SKILL.md`) | Hardware Bench | Measured Speed / Notes | License Gate | Visual Proof & Reels |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| #041 | [HY TRANSLATION](skills/hy-translation-amd-npu/SKILL.md) | AMD Strix Halo (AMD XDNA 2 NPU5) | `flm bench` **`44.62 tok/s`** decode / **`1,705 tok/s`** prefill (`0.57 s` TTFT); live OpenAI HTTP **`43.4–48.3 tok/s`** (`0.38–1.20 s` / sentence, **`2.16 s`** 4-call browser burst) | 🟢 **`100% Apache-2.0`** (`FastFlowLM/Hy-MT3-1.8B-NPU2`, `FastFlowLM/Hy-MT2-1.8B-NPU2`, `tencent/Hy-MT3-1.8B`) | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-02-hy-translation-amd-npu) |
 | #040 | [LOYAL 6GB](skills/loyal-6gb-ternary/SKILL.md) | AMD Strix Halo (128 GB ROCm 7.14) | `ROCm` (`fa=off`) **`16.77 tok/s`** burst (`11.5–12.3 t/s` sustained, `241 t/s` pp) vs `Vulkan` `9.54 t/s` (`+75.8%`) & `CPU` `8.74 t/s` (`+91.9%`); `18.4 t/s` instant coding | 🟢 **`100% Apache-2.0`** (`LoyalAI/loyal-6gb`, `Qwen3.8-27B` base, `llama-cpp-explicit-post.patch`) | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-18-lab-loyal-6gb-ternary) |
 | #039 | [MOLMO 3 4B](skills/molmo-3-3d-vision/SKILL.md) | AMD Strix Halo (128 GB ROCm 10.0) | `12.97 s` cold load · `1.62–2.71 s` seg/normals/grasp · `5.22–32.82 s` `box3d` (`9.8–17.4 tok/s`) | 🟢 **`Apache-2.0`** code & weights (`allenai/Molmo3-4B`, `allenai/molmo3` — commercial-clear) | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-04-molmo-3-3d-vision) |
 | #038 | [TALKINGHEAD 169MB](skills/talkinghead-browser-avatar/SKILL.md) | RTX 5090 32 GB + Halo 128 GB | `RTX 5090`: **`2.6 ms/f` TRT** (`1.63 s` warm) · **`11.6–14.6 ms/f` Full SPADE** (`~508 MB` live) · `Halo ROCm`: **`30.9–40.8 ms/f`** (`41×` ONNX fix) · `WebGPU`: **`299–380 ms/f`** | 🟢 **`Apache-2.0`** code & weights (`ampixa/talkinghead`) + MIT Robotika live studio code | [Report & Proof →](https://robotikamagazine.com/issues/2026-11-30-talkinghead-browser-avatar) |
