@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Local Avatar Studio — Ampixa TalkingHead</title>
+  <style>
+    :root { --bg: #0b0b0e; --panel: #141419; --border: #262630; --fg: #f3efe8; --muted: #98938a; --red: #e03a2d; --brass: #d4a853; --green: #38d399; --blue: #60a5fa; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .app { display: flex; flex-direction: column; height: 100vh; max-width: 760px; margin: 0 auto; padding: 10px 12px; gap: 8px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .onair { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; padding: 3px 7px; border-radius: 4px; background: rgba(224,58,45,0.16); color: var(--red); border: 1px solid rgba(224,58,45,0.45); display: inline-flex; align-items: center; gap: 5px; }
+    .onair .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.4s ease-in-out infinite; }
+    .onair.speaking { background: rgba(56,211,153,0.18); color: var(--green); border-color: rgba(56,211,153,0.5); }
+    .onair.speaking .dot { background: var(--green); }
+    .onair.thinking { background: rgba(212,168,83,0.18); color: var(--brass); border-color: rgba(212,168,83,0.5); }
+    .onair.thinking .dot { background: var(--brass); }
+    .onair.listening { background: rgba(96,165,250,0.2); color: var(--blue); border-color: rgba(96,165,250,0.55); }
+    .onair.listening .dot { background: var(--blue); }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .title { font-size: 13px; font-weight: 700; letter-spacing: 0.03em; }
+    .hw-pill { font-family: ui-monospace, monospace; font-size: 10px; color: var(--brass); background: #1a1814; border: 1px solid #352e20; padding: 3px 7px; border-radius: 999px; }
+
+    /* Zero-black-flash stacked stage: static backdrop -> idle blink loop -> A/B speech buffers */
+    .stage-wrap { position: relative; width: 100%; flex: 0 0 auto; display: flex; justify-content: center; background: #050507; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .stage { position: relative; width: 100%; max-width: 390px; aspect-ratio: 3 / 4; max-height: 48vh; background: #000; overflow: hidden; }
+    .stage img, .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: transparent; }
+    #img-poster { z-index: 0; }
+    #vid-idle { z-index: 1; opacity: 1; }
+    .vid-speech { z-index: 2; opacity: 0; pointer-events: none; }
+    .vid-speech.active { opacity: 1; }
+    .vid-speech.front { z-index: 3; }
+    .stage-overlay { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+    .caption { max-width: 85%; background: rgba(10,10,14,0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1); padding: 6px 9px; border-radius: 7px; font-size: 12px; line-height: 1.35; color: #fff; display: none; }
+    .caption.show { display: block; }
+    .sound-btn { pointer-events: auto; background: rgba(14,14,18,0.85); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
+
+    .telemetry { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; text-align: center; }
+    .metric .k { font-family: ui-monospace, monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .metric .v { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--brass); margin-top: 1px; }
+    .metric .v.good { color: var(--green); }
+
+    .knobs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 11px; }
+    .knobs label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 600; }
+    .knobs select { background: #1e1e26; color: var(--fg); border: 1px solid #323240; border-radius: 5px; padding: 3px 6px; font-size: 11px; }
+    .knobs input[type="checkbox"] { accent-color: var(--green); }
+
+    .log { flex: 1 1 auto; min-height: 74px; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.4; }
+    .msg { padding: 6px 9px; border-radius: 7px; max-width: 92%; }
+    .msg.user { align-self: flex-end; background: #222634; color: #eef2ff; }
+    .msg.assistant { align-self: flex-start; background: #1c1715; border: 1px solid #332722; color: #f6efe7; }
+    .msg .who { font-family: ui-monospace, monospace; font-size: 9px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+
+    .input-row { display: flex; gap: 6px; align-items: center; }
+    .mic-btn { background: var(--red); color: #fff; border: none; border-radius: 8px; padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .mic-btn.recording { background: var(--blue); box-shadow: 0 0 0 3px rgba(96,165,250,0.35); }
+    .text-in { flex: 1; background: #16161d; color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px; outline: none; }
+    .send-btn { background: #262632; color: var(--fg); border: 1px solid #383848; border-radius: 8px; padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span id="state-pill" class="onair"><span class="dot"></span><span id="state-label">BOOTING</span></span>
+        <span class="title">LIVE LOCAL STUDIO AVATAR</span>
+      </div>
+      <span id="hw-pill" class="hw-pill">LOCAL GPU</span>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage">
+        <img id="img-poster" src="/avatar/host.jpg" alt="Studio host portrait" />
+        <video id="vid-idle" autoplay muted loop playsinline src="/avatar/idle.mp4"></video>
+        <video id="vid-a" class="vid-speech" preload="auto" playsinline></video>
+        <video id="vid-b" class="vid-speech" preload="auto" playsinline></video>
+        <div class="stage-overlay">
+          <div id="caption" class="caption"></div>
+          <button id="mute-btn" class="sound-btn" onclick="toggleMute()">Sound ON</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="metric"><div class="k">STT Mic</div><div id="m-stt" class="v">—</div></div>
+      <div class="metric"><div class="k">LLM 1st</div><div id="m-llm" class="v">—</div></div>
+      <div class="metric"><div class="k">TTS</div><div id="m-tts" class="v">—</div></div>
+      <div class="metric"><div class="k">GPU Render</div><div id="m-av" class="v good">—</div></div>
+      <div class="metric"><div class="k">First Word</div><div id="m-ttfs" class="v good">—</div></div>
+    </div>
+
+    <div class="knobs">
+      <label>Renderer
+        <select id="opt-renderer">
+          <option value="full" selected>Full SPADE (Sharp)</option>
+          <option value="realtime">Realtime TRT (Ultra-Fast)</option>
+        </select>
+      </label>
+      <label>Head Motion
+        <select id="opt-hm">
+          <option value="0.0" selected>0.0 Locked (Clean)</option>
+          <option value="0.5">0.5 Gentle</option>
+          <option value="1.0">1.0 Default (Bobblehead)</option>
+        </select>
+      </label>
+      <label>Voice
+        <select id="opt-voice">
+          <option value="af_heart" selected>Heart (US)</option>
+          <option value="af_bella">Bella (US)</option>
+          <option value="af_sky">Sky (US)</option>
+          <option value="bf_emma">Emma (UK)</option>
+        </select>
+      </label>
+      <label><input id="opt-vad" type="checkbox" checked /> VAD Silence Lock</label>
+    </div>
+
+    <div id="log" class="log"></div>
+
+    <div class="input-row">
+      <button id="mic-btn" class="mic-btn">Talk</button>
+      <input id="text-in" class="text-in" placeholder="Speak with mic or type a question and press Enter…" />
+      <button class="send-btn" onclick="onSendClick()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const vidIdle = document.getElementById("vid-idle");
+    const slots = [
+      { el: document.getElementById("vid-a"), item: null, ready: false },
+      { el: document.getElementById("vid-b"), item: null, ready: false },
+    ];
+    let activeSlotIdx = -1;
+    const captionEl = document.getElementById("caption");
+    const statePill = document.getElementById("state-pill");
+    const stateLabel = document.getElementById("state-label");
+    const logEl = document.getElementById("log");
+    const textIn = document.getElementById("text-in");
+    const micBtn = document.getElementById("mic-btn");
+
+    let history = [], clipQueue = [], playing = false, muted = false, busy = false, isRecording = false;
+    let mediaRec = null, recChunks = [];
+
+    function setState(mode, label) { statePill.className = "onair " + (mode || ""); stateLabel.textContent = label; }
+    function toggleMute() { muted = !muted; slots.forEach((s) => { s.el.muted = muted; }); document.getElementById("mute-btn").textContent = muted ? "Muted" : "Sound ON"; }
+
+    function appendMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.innerHTML = `<div class="who">${role === "user" ? "YOU" : "AVATAR (LIVE)"}</div><div class="body"></div>`;
+      div.querySelector(".body").textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+      return div.querySelector(".body");
+    }
+
+    async function checkHealth() {
+      try {
+        const d = await (await fetch("/api/health", { cache: "no-store" })).json();
+        if (d.avatar && d.avatar.ok) {
+          document.getElementById("hw-pill").textContent = `${d.avatar.gpu} · ${d.avatar.vram_alloc_mb} MB · ${d.llm_ok ? "LLM OK" : "LLM OFF"}`;
+          if (!busy && !playing) setState("", "ON AIR · READY");
+          vidIdle.play().catch(() => {});
+        } else {
+          setState("thinking", "BACKEND BOOTING…");
+          setTimeout(checkHealth, 2500);
+        }
+      } catch {
+        setState("thinking", "RECONNECTING…");
+        setTimeout(checkHealth, 2500);
+      }
+    }
+
+    function preloadStandby() {
+      if (clipQueue.length === 0) return;
+      const standbyIdx = activeSlotIdx === 0 ? 1 : 0;
+      const slot = slots[standbyIdx];
+      if (slot.item) return;
+      const item = clipQueue.shift();
+      slot.item = item; slot.ready = false;
+      const v = slot.el;
+      v.classList.remove("active", "front");
+      const markReady = () => { v.oncanplay = v.oncanplaythrough = null; slot.ready = true; if (!playing) startSlot(standbyIdx); };
+      v.oncanplay = markReady; v.oncanplaythrough = markReady;
+      v.onerror = () => { slot.item = null; slot.ready = false; preloadStandby(); };
+      v.muted = muted; v.src = item.clip_url + "?t=" + Date.now(); v.load();
+    }
+
+    function startSlot(slotIdx) {
+      const slot = slots[slotIdx];
+      if (!slot.item) return;
+      const prevSlot = activeSlotIdx >= 0 && activeSlotIdx !== slotIdx ? slots[activeSlotIdx] : null;
+      const item = slot.item, v = slot.el;
+      playing = true; activeSlotIdx = slotIdx;
+      setState("speaking", `SPEAKING · ${item.ms_per_frame} ms/f`);
+      captionEl.textContent = item.text; captionEl.classList.add("show");
+      document.getElementById("m-tts").textContent = `${Math.round(item.tts_ms)} ms`;
+      document.getElementById("m-av").textContent = `${item.ms_per_frame} ms/f`;
+      if (item.idx === 0) {
+        document.getElementById("m-llm").textContent = `${Math.round(item.llm_ms)} ms`;
+        document.getElementById("m-ttfs").textContent = `${(item.ttfs_ms / 1000).toFixed(2)} s`;
+      }
+      if (prevSlot) { prevSlot.item = null; prevSlot.ready = false; }
+
+      const reveal = () => {
+        v.classList.add("active", "front");
+        if (prevSlot) { prevSlot.el.classList.remove("active", "front"); prevSlot.el.pause(); }
+        preloadStandby();
+      };
+      if (typeof v.requestVideoFrameCallback === "function") v.requestVideoFrameCallback(() => reveal());
+      else v.addEventListener("playing", reveal, { once: true });
+
+      v.onended = () => {
+        const nextIdx = slotIdx === 0 ? 1 : 0;
+        const nextSlot = slots[nextIdx];
+        if (nextSlot.item && (nextSlot.ready || nextSlot.el.readyState >= 2)) {
+          startSlot(nextIdx);
+        } else {
+          v.classList.remove("active", "front");
+          slot.item = null; slot.ready = false; playing = false; activeSlotIdx = -1;
+          if (!nextSlot.item && clipQueue.length === 0) {
+            captionEl.classList.remove("show");
+            if (!busy) setState("", "ON AIR · READY");
+          } else preloadStandby();
+        }
+      };
+      v.muted = muted;
+      v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    }
+
+    function enqueueClip(data) {
+      clipQueue.push(data);
+      preloadStandby();
+      if (!playing) {
+        for (let i = 0; i < 2; i++) if (slots[i].item && slots[i].ready) { startSlot(i); break; }
+      }
+    }
+
+    async function sendText(msg, sttMs = null) {
+      msg = (msg || "").trim();
+      if (!msg || busy) return;
+      busy = true;
+      document.getElementById("m-stt").textContent = sttMs !== null ? `${Math.round(sttMs)} ms` : "typed";
+      appendMsg("user", msg);
+      const replyBody = appendMsg("assistant", "…");
+      setState("thinking", "THINKING (LLM)…");
+      const opts = {
+        message: msg, history,
+        renderer: document.getElementById("opt-renderer").value,
+        head_motion: parseFloat(document.getElementById("opt-hm").value),
+        vad_lock: document.getElementById("opt-vad").checked,
+        voice: document.getElementById("opt-voice").value,
+      };
+      let replyText = "";
+      try {
+        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts) });
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split("\n\n"); buf = parts.pop();
+          for (const block of parts) {
+            let ev = "message", dataStr = "";
+            for (const line of block.split("\n")) {
+              if (line.startsWith("event:")) ev = line.slice(6).trim();
+              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const data = JSON.parse(dataStr);
+            if (ev === "status" && data.stage === "rendering") {
+              document.getElementById("m-llm").textContent = `${Math.round(data.llm_first_ms)} ms`;
+              if (!playing) setState("thinking", "RENDERING ON GPU…");
+            } else if (ev === "token") {
+              replyText += data.delta; replyBody.textContent = replyText; logEl.scrollTop = logEl.scrollHeight;
+            } else if (ev === "clip") enqueueClip(data);
+            else if (ev === "done" && data.reply) {
+              replyBody.textContent = data.reply;
+              history.push({ role: "user", content: msg }, { role: "assistant", content: data.reply });
+            } else if (ev === "error") replyBody.textContent = "[Error] " + data.error;
+          }
+        }
+      } catch (e) { replyBody.textContent = "[Error] " + e.message; }
+      finally { busy = false; if (!playing && clipQueue.length === 0) setState("", "ON AIR · READY"); }
+    }
+
+    function onSendClick() { const v = textIn.value; textIn.value = ""; sendText(v); }
+    textIn.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSendClick(); } });
+
+    micBtn.addEventListener("click", async () => {
+      if (isRecording) { isRecording = false; micBtn.classList.remove("recording"); micBtn.textContent = "Talk"; mediaRec.stop(); return; }
+      if (busy) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+        mediaRec = new MediaRecorder(stream, { mimeType: mime });
+        mediaRec.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRec.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(recChunks, { type: mime });
+          setState("thinking", "TRANSCRIBING…");
+          const d = await (await fetch("/api/stt", { method: "POST", headers: { "Content-Type": mime }, body: blob })).json();
+          if (d.text) await sendText(d.text, d.stt_ms);
+          else setState("", "ON AIR · READY");
+        };
+        mediaRec.start(); isRecording = true; micBtn.classList.add("recording"); micBtn.textContent = "Stop"; setState("listening", "LISTENING…");
+      } catch (err) { appendMsg("assistant", "[Mic blocked] " + err.message); }
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>
