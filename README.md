@@ -1,6 +1,6 @@
 # Robotika Skills — Hardware-Verified Local AI Playbooks
 
-[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-35%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
+[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-36%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
 
 Drop-in **`SKILL.md` engineering playbooks** from [**Robotika Magazine**](https://robotikamagazine.com) — every recipe is bench-tested on real local hardware (**AMD Strix Halo 128 GB ROCm**, **NVIDIA RTX 5090 32 GB**, and **NVIDIA Jetson Orin Nano Super 8 GB**) with exact install flags, crash fixes, memory footprints, and license firewalls.
 
@@ -14,10 +14,11 @@ npx skills add picxels/robotika-skills
 
 Or copy any individual `skills/<name>/SKILL.md` straight into your agent's skills directory (`.claude/skills/`, `.gemini/skills/`, `.codex/skills/`) or paste it directly into chat.
 
-## Verified Playbook Catalog (35 Skills)
+## Verified Playbook Catalog (36 Skills)
 
 | Issue | Skill (`SKILL.md`) | Hardware Bench | Measured Speed / Notes | License Gate | Visual Proof & Reels |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| #047 | [AP_MCP vs. MAV_AGENT](skills/mav-agent-ap-mcp/SKILL.md) | AMD Strix Halo (128 GB · Debian 13 · ArduCopter V4.7.3 SITL) | `AP_MCP`: **`0.049 ms`** p50 / **`0.199 ms`** p95 (`100` calls), **`4.13 ms`** cold init · `mav_agent`: **`66.391 ms`** p50 (`1,355×` slower), **`773.02 ms`** HTTP boot, **`7.71 ms/f`** CSRT (`0.928` mean IoU) | 🟡 **YELLOW (`AP_MCP` `GPL-3.0-or-later` copyleft vs `mav_agent` `MIT` permissive — use `AP_MCP` as standalone companion/ground-station process, never statically linked into proprietary code)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-19-lab-mav-agent-ap-mcp) |
 | #046 | [COMFYUI STEPPE](skills/comfyui-steppe/SKILL.md) | AMD Strix Halo (128 GB · ROCm 10.0 · PyTorch 2.13) | FLUX.2 `512→1024`: **`452 ms`** compiled / **`1.69 s`** eager Steppe + **`1.02 s`** VAE decode (`1.48 s` total) · Wan 2.1 65f `1280×768@32fps`: **`9.60 s`** compiled / **`4.37 s`** (`20M`) Steppe + **`108.7–111.0 s`** VAE decode | 🟢 **GREEN (`MIT` across `ComfyUI-Steppe` nodes, `Steppe-FLUX.2` & `Steppe-Wan2.1` weights, `Apache-2.0` Wan 2.1 1.3B — commercial ready; skip `Steppe-H3-Video` for MiniMax wall)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-09-comfyui-steppe) |
 | #045 | [FREE BODY PROBLEM](skills/free-body-problem-gcs/SKILL.md) | AMD Strix Halo (128 GB · Debian 13 · Xvfb + Dual ArduCopter V4.7.3 SITL) | MCP Reads: **`0.15 ms`** p50 / **`0.59 ms`** p95 (`100` calls) · Stdio Spawn: **`2.66 ms`** · Dual-SITL Commands: **`54–105 ms`** · `1,369` Params Fetch: **`< 4 s`** | 🟢 **GREEN (`Apache-2.0` across GCS, `freebodyproblem-mcp` adapter, plugin ABI, and docs — commercial drone ops ready)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-19-lab-free-body-problem-gcs) |
 | #044 | [GN10 LIDAR](skills/gn10-cuda-lidar-jetson/SKILL.md) | Jetson Orin Nano Super (8 GB · JetPack 6.2.3 · CUDA 12.6 · Docker ROS 2 Humble) | `50 Hz` Live Pipeline: **`14.24 ms`** mean (`16.06 ms` p95, `6.15 W` `MAXN_SUPER`) · **`13.31 ms`** mean (`6.66 W` `15W`) · `tex3D` Lookup: **`0.139 ms`** fine (`15×` vs CPU) / **`8.68 ms`** full `360°` (`29,484` poses, `19.8×` vs CPU) · Global Search E2E: **`68.6–69.2 ms`** | 🟢 **GREEN (`Apache-2.0` clean across code, `nhk2026_map.json`, benchmarks & TUM evaluator — commercial robotics ready)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-18-lab-gn10-cuda-lidar-jetson) |
