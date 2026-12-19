@@ -1,6 +1,6 @@
 # Robotika Skills — Hardware-Verified Local AI Playbooks
 
-[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-33%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
+[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-34%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
 
 Drop-in **`SKILL.md` engineering playbooks** from [**Robotika Magazine**](https://robotikamagazine.com) — every recipe is bench-tested on real local hardware (**AMD Strix Halo 128 GB ROCm**, **NVIDIA RTX 5090 32 GB**, and **NVIDIA Jetson Orin Nano Super 8 GB**) with exact install flags, crash fixes, memory footprints, and license firewalls.
 
@@ -14,10 +14,11 @@ npx skills add picxels/robotika-skills
 
 Or copy any individual `skills/<name>/SKILL.md` straight into your agent's skills directory (`.claude/skills/`, `.gemini/skills/`, `.codex/skills/`) or paste it directly into chat.
 
-## Verified Playbook Catalog (33 Skills)
+## Verified Playbook Catalog (34 Skills)
 
 | Issue | Skill (`SKILL.md`) | Hardware Bench | Measured Speed / Notes | License Gate | Visual Proof & Reels |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| #045 | [FREE BODY PROBLEM](skills/free-body-problem-gcs/SKILL.md) | AMD Strix Halo (128 GB · Debian 13 · Xvfb + Dual ArduCopter V4.7.3 SITL) | MCP Reads: **`0.15 ms`** p50 / **`0.59 ms`** p95 (`100` calls) · Stdio Spawn: **`2.66 ms`** · Dual-SITL Commands: **`54–105 ms`** · `1,369` Params Fetch: **`< 4 s`** | 🟢 **GREEN (`Apache-2.0` across GCS, `freebodyproblem-mcp` adapter, plugin ABI, and docs — commercial drone ops ready)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-19-lab-free-body-problem-gcs) |
 | #044 | [GN10 LIDAR](skills/gn10-cuda-lidar-jetson/SKILL.md) | Jetson Orin Nano Super (8 GB · JetPack 6.2.3 · CUDA 12.6 · Docker ROS 2 Humble) | `50 Hz` Live Pipeline: **`14.24 ms`** mean (`16.06 ms` p95, `6.15 W` `MAXN_SUPER`) · **`13.31 ms`** mean (`6.66 W` `15W`) · `tex3D` Lookup: **`0.139 ms`** fine (`15×` vs CPU) / **`8.68 ms`** full `360°` (`29,484` poses, `19.8×` vs CPU) · Global Search E2E: **`68.6–69.2 ms`** | 🟢 **GREEN (`Apache-2.0` clean across code, `nhk2026_map.json`, benchmarks & TUM evaluator — commercial robotics ready)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-18-lab-gn10-cuda-lidar-jetson) |
 | #043 | [YOLO26 TRACKER](skills/yolo26-train-tracker-camera/SKILL.md) | Jetson Orin Nano Super (8 GB · JetPack 6.2.3 · TRT 10.3) | `trtexec` `MAXN_SUPER`: `yolo26n` **`246.1 qps`** (`4.03 ms`) · `yolo26s 640` **`151.7 qps`** (`6.58 ms`) · `yolo26s 736×1280` **`71.8 qps`** (`13.77 ms`) · E2E 720p: **`42.3–42.5 FPS`** headless / **`25.9–29.3 FPS`** `waitKey(5)` / **`31.3–40.8 FPS`** at `15W` (`8.7–11.4 W`) | 🟡 **`AGPL-3.0`** (`Ultralytics 8.4.247` + `YOLO26/11/8` weights + `EdjeElectronics/Train-and-Deploy-YOLO-Models` — closed-source commercial or network services require Ultralytics Enterprise license) | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-11-yolo26-train-tracker-camera) |
 | #042 | [YOLOv8n + S3x](skills/yolov8n-s3x-jetson/SKILL.md) | Jetson Orin Nano Super (8 GB · JetPack 6.2.3 · TRT 10.3) | `15W`: **`3.31 ms`** (`302 qps`, `9.6 W`, within `0.05 ms` of claim) · `MAXN_SUPER`: **`2.29 ms`** (`436 qps`, `12.6 W`) · Full Pipeline: **`70.1 FPS`** thermal / **`55–65 FPS`** 1080p / **`21.4 FPS`** 2×2 tiled (`6.4–7.2 W`) | 🔴 **`MOT17` weights (`CC BY-NC-SA 3.0`) & `DSEC` labels (unlicensed)** · 🟡 **Code + `YOLOv8n` (`AGPL-3.0-only`) · `HIT-UAV` data (`CC BY 4.0`)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-18-lab-yolov8n-s3x-jetson) |
