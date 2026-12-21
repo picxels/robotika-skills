@@ -69,6 +69,7 @@ With `robot.server` (`:8000`) + `control.brain_server` (`:8001`) + `Arm B2` TRT 
 - **ROS 2 Humble Container (`service/slam/Dockerfile`):** Builds `tf2` / `tf2_ros` `0.25.24` (`404b7224`, fixing `0.25.23` ABBA deadlock), `slam_toolbox` (`1729c0fe`, `restamp_tf` fix), and sets `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`.
 - **Automated Suite:** `pytest` on Jetson ARM64 passed `9,807`, failed `11`, skipped `176`, xfailed `5` (`634` Playwright errors when Chromium browser binary is not installed via `playwright install`).
 - **Legal (`AGPL-3.0-only`):** `eldolor/physical-ai-rover` and `ultralytics` (`YOLOE-11s-seg`) are `AGPL-3.0-only`.
+- **Hardware BOM (`docs/hardware/JETSON-BOM.md`):** Exact chassis/sensor bundle is **Waveshare `UGV Rover PT Jetson Orin ROS2 Kit Acce` (`SKU 29227`)** (`https://www.waveshare.com/ugv-rover-pt-jetson-orin-ros2-kit.htm?sku=29227` — includes 6-wheel chassis, ESP32 ROS Driver w/ `660` pulses/rev encoders, D500 360° LiDAR, OAK-D Lite, 2-DOF Pan-Tilt 5 MP camera, 3S UPS + 12.6 V charger; excludes Jetson board). Requires **3× flat-top unprotected `65 mm` `18650` cells** (`Molicel P26A` `35 A`; protected `~69 mm` button-top cells do not fit) and day-1 USB/UART `115200` serial verification.
 
 ---
 *Visual proof, X-Ray plates & full report: https://robotikamagazine.com/issues/2026-12-11-find-my-keys-rover · Raw SKILL.md: https://robotikamagazine.com/issues/2026-12-11-find-my-keys-rover/skill.md · [Robotika Magazine](https://robotikamagazine.com)*
