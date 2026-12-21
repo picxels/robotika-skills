@@ -86,5 +86,14 @@ with torch.inference_mode():
 save_png(img, Path("output.png"))
 ```
 
+## 5. Cross-Tool Routing Matrix (#054 Flash 2B vs #015 4B / SeedVR2 vs #046 Steppe)
+
+| Tool & Issue | Weights | 4x Poster Peak Memory | Best Workload | Avoid For |
+| --- | ---: | ---: | --- | --- |
+| **ImageSR 2.0 Flash 2B** (`#054`) | `1.20 GB` (`W4A8`) – `4.24 GB` (`BF16`) | **`5.23 GiB`** (`4096^2` W4A8) / **`6.64 GiB`** (`2048x2688` BF16) | `6–8 GB` GPUs, AMD ROCm (`ConvRot` works natively), `1x` deblur (`c=4`), `2x` portraits (`30.46 dB`) & dials (`075` intact) | `2x` small text at `c=4` (set `c=0`); `4x` sub-6px text; final prints with `--taef1` |
+| **ImageSR 2.0 Original 4B** (`#015`) | `4.24 GB` (`Q8_0`) – `~8 GB` | `8.79–9.39 GiB` | `>=12 GB` CUDA cards & `2x` small text at default `c=4` (`28.36 dB`) via persistent warm worker | `6–8 GB` GPUs; cold one-shot CLI calls (`23.6s` load); `c=8` (`075 -> 076`) |
+| **SeedVR2 7B / 3B** (`#015`) | `7.76 GB` / `3.22 GB` | `10.26–13.2 GiB` (`28.4 GB` vid) | Fastest `4x` human skin on NVIDIA (`2.92 s`, `29.59 dB` w/ `color_correction_method="lab"`) & short video | Any small text/UI (`BOAROING`/`BCARDING`); AMD ROCm `int8_convrot` |
+| **ComfyUI-Steppe** (`#046`) | `39–445 MB` | `1.09 GB` + **`28.31 GB`** untiled FLUX.2 VAE | Mid-pipeline ComfyUI latent `2x` stills (`3.41 s`) & `16 -> 32 fps` Wan 2.1 video | Standalone JPEG/PNG files; `1x` deblurring; untiled `4x` on `<=24 GB` GPUs |
+
 ---
 *Visual proof, X-Ray plates & full report: https://robotikamagazine.com/issues/2026-12-21-lab-kandinsky-imagesr-2-0-flash · Raw SKILL.md: https://robotikamagazine.com/issues/2026-12-21-lab-kandinsky-imagesr-2-0-flash/skill.md · [Robotika Magazine](https://robotikamagazine.com)*
