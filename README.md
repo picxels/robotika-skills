@@ -1,6 +1,6 @@
 # Robotika Skills — Hardware-Verified Local AI Playbooks
 
-[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-39%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
+[![Robotika Magazine](https://img.shields.io/badge/Robotika%20Magazine-40%20Verified%20Skills-d62328?style=flat-square)](https://robotikamagazine.com/topics/lab-tested) [![RSS](https://img.shields.io/badge/RSS-Feed-0a0a0a?style=flat-square)](https://robotikamagazine.com/rss.xml)
 
 Drop-in **`SKILL.md` engineering playbooks** from [**Robotika Magazine**](https://robotikamagazine.com) — every recipe is bench-tested on real local hardware (**AMD Strix Halo 128 GB ROCm**, **NVIDIA RTX 5090 32 GB**, and **NVIDIA Jetson Orin Nano Super 8 GB**) with exact install flags, crash fixes, memory footprints, and license firewalls.
 
@@ -14,10 +14,11 @@ npx skills add picxels/robotika-skills
 
 Or copy any individual `skills/<name>/SKILL.md` straight into your agent's skills directory (`.claude/skills/`, `.gemini/skills/`, `.codex/skills/`) or paste it directly into chat.
 
-## Verified Playbook Catalog (39 Skills)
+## Verified Playbook Catalog (40 Skills)
 
 | Issue | Skill (`SKILL.md`) | Hardware Bench | Measured Speed / Notes | License Gate | Visual Proof & Reels |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| #051 | [VISUAL FINISHER 3.21](skills/visual-finisher-comfyui/SKILL.md) | RTX 5090 (32 GB · CUDA 13.0) | 20K scan **`742.9 ms`** (`29.98 ms` 20-thumb WebP page) · Base `1360×768` **`4.69 s`** · Tuned `2720×1536` 2× Hires + Face/Hand **`13.91 s`** (`2.28×` faster than `31.77 s` stock S1–4) | 🟡 **`GNU AGPL-3.0`** Standard Edition (green for local/internal studio rigs; SaaS wrappers trigger AGPL-3.0 network copyleft) | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-21-lab-visual-finisher-comfyui) |
 | #050 | [ASH-DROID 1.5B](skills/ash-droid-vla-jetson/SKILL.md) | Jetson Orin Nano Super (8 GB · JetPack 6.2.3 · CUDA 12.6 · PyTorch 2.10.0) + Live MuJoCo 4.2 & PolaRiS 2DGS HIL | `Ash-DROID` (`1.51B`, `15×8` chunk): **`382.59 ms`** p50 (`2.61 dec/s`, `2.44×` faster than `932.0 ms` stock PyTorch, `1.000000` cosine parity, `21.05 W` `MAXN_SUPER` / **`406.51 ms` @ `19.18 W` = `7.80 J` `25W` sweet spot** / `582.70 ms` @ `14.01 W` `15W`) · `Ash-LIBERO` (`1.46B`, `10×7`): **`387.64 ms`** p50 (`0.999993` parity) · upstream's `230 ms` TensorRT builder is **not shipped** | 🟡 **YELLOW (`Ash-DROID` / `Ash-LIBERO` License v1.0: commercial free `< $20M USD` annual revenue; `>= $20M` restricted to non-commercial + 90-day internal eval without paid license + Google `Gemma Terms of Use` + `gated: auto` HF click-through)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-20-lab-ash-droid-vla-jetson) |
 | #049 | [FLUNG 8B](skills/flung-8b/SKILL.md) | AMD Strix Halo (128 GB · ROCm 10.0 · PyTorch 2.13) | Code/Math (`32+ES4` / `64+ES4`): **`21.4–34.7 tok/s`** (`7–20` steps/block, **`2.0×–3.0×`** faster than `11.37 tok/s` 1-tok BF16 ceiling) · 512-tok Essay: **`19.03 tok/s`** (`32+ES4`, `+40%`) vs `13.59 tok/s` (`64+ES4`) · Fast Draft (`16+ES2`): **`33.5–38.5 tok/s`** | 🔴 **RED Commercial Gate (`CC BY-NC 4.0` research-only weights/code; `Apache-2.0` Qwen3 tokenizer — R&D / local experimentation only)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-07-flung-8b) |
 | #048 | [JETLINK v0.11.2](skills/jetlink-jetson/SKILL.md) | Jetson Orin Nano Super (8 GB · JetPack 6.2.3 · TensorRT 10.3.0.30 · CUDA 12.6) | `Fairy Tale v1.1` (`731 MB`, `2,179` layers): **`29.6 ms`** p50 (`30.4 ms` mean, `36.9 ms` p99, `48.4 ms` max, `68.3 s` build) · `Impala v1.3` (`729 MB`, `2,468` layers): **`30.6 ms`** p50 (`40.4 ms` max local / **`30.48 ms`** mean, `1.27 ms` jitter over TCP) · `15W` mode breaches `50 ms` (`50.5 ms` max) | 🟢 **GREEN (`MIT` clean across `zoompilot/jetlink` server/client + `MIT` `commaai/openpilot_driving_models`)** | [Report & Proof →](https://robotikamagazine.com/issues/2026-12-19-lab-jetlink-jetson) |
