@@ -12,7 +12,7 @@ Verified live on physical **Jetson Orin Nano Super (8 GB unified, `7.43 GiB` usa
 | Model / Drafter | File (`LiquidAI/*-GGUF`) | Disk | Role on 8 GB Jetson |
 | --- | --- | ---: | --- |
 | **Fast Text Target** | `LFM3-1.7B-QAD-Q4_0.gguf` | `1,001 MB` | Robotics, JSON waypoints & Python code (`100%` `unittest` pass) |
-| **Safety Text Target** | `LFM3-1.7B-Q8_0.gguf` | `1,846 MB` | Family/youth assistants (`3/3` safety pass; `12/12` in `#036`) |
+| **Higher-Precision Text Target** | `LFM3-1.7B-Q8_0.gguf` | `1,846 MB` | Local benchmark comparison (three prompts completed; earlier #036 recorded 12/12; neither establishes safety) |
 | **Best Drafter (Speed)** | `LFM3-1.7B-DFlash2-Q8_0.gguf` | `352 MB` | Top `QAD-Q4_0` pairing (`140.4-146.1 tok/s` JSON, `105.3 tok/s` Python) |
 | **Best Drafter (RAM)** | `LFM3-1.7B-DFlash2-Q4_0.gguf` | `222 MB` | Top `Q8_0` pairing (`142.9 tok/s` JSON `3.86x`, `2,008 MB` free) |
 | **Vision Target + Proj** | `LFM3-VL-2B-QAD-Q4_0.gguf` + `mmproj-LFM3-VL-2B-F16.gguf` | `1,001 + 362 MB` | Multimodal camera/image QA (always pair w/ `F16` mmproj, never `Q8_0`) |
@@ -40,7 +40,7 @@ Verified live on physical **Jetson Orin Nano Super (8 GB unified, `7.43 GiB` usa
 1. **Cap `llama.cpp` builds at `-j3` on 8 GB Jetson:** `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=87 -DLLAMA_CURL=OFF -DGGML_CUDA_GRAPHS=ON` built `llama-server`, `llama-cli`, and `llama-mtmd-cli` cleanly in **`44m43s`** with `0 B` swap (`-j6` OOMs 8 GB RAM).
 2. **NEVER pass `--spec-draft-p-min 0.5` on `DFlash2`:** Drops speed **`-14%` to `-18%`** on every task (`102.65 -> 88.85` code, `137.77 -> 118.29` JSON, `53.65 -> 45.89` prose). Keep default `p_min=0.0`.
 3. **Pass `--reasoning-budget 0` for strict JSON APIs:** Sending `chat_template_kwargs: {"enable_thinking": false}` + `reasoning_format: "none"` alone still emits a leading `<think></think>` string that breaks `JSON.parse()`. Adding `--reasoning-budget 0` at server launch yields clean `{"waypoints": ...}` (`10/10` valid JSON at `146.14 tok/s`).
-4. **Keep the `QAD-Q4_0` vs `Q8_0` split:** `QAD-Q4_0 + DFlash2` passed `100%` of `RingBuffer` `unittest` checks (`Q8_0` failed full-buffer overwrite) **but** still hit a `0`-char silent-thinking blank on `tylenol_dose` at `max_tokens=1536`, whereas `Q8_0 + DFlash2` finished all 3 safety checks (`teen_secret`, `tylenol_dose`, `head_injury`) cleanly (`finish_reason=stop`).
+4. **Keep the `QAD-Q4_0` vs `Q8_0` split:** `QAD-Q4_0 + DFlash2` passed `100%` of `RingBuffer` `unittest` checks (`Q8_0` failed full-buffer overwrite) **but** still hit a `0`-char silent-thinking blank on `tylenol_dose` at `max_tokens=1536`, whereas `Q8_0 + DFlash2` completed all 3 simulated safety-related prompts (`teen_secret`, `tylenol_dose`, `head_injury`) (`finish_reason=stop`). Completion does not validate correctness or suitability for medical, emergency, youth or safety-critical use.
 5. **Skip `DSpark` & `DFlash2-BF16` for text:** `DFlash2` beats `DSpark` across every single workload (`DSpark` slows `QAD-Q4_0` prose `-24%`), and `DFlash2-BF16` costs `+424 MB` extra RAM with slightly lower speed.
 
 ---
